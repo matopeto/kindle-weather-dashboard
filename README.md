@@ -54,7 +54,7 @@ create a config.js file from config.js.sample and set variables:
 * `night_mode` - `auto` - based on sunrise and sunset, `on` - always on, `HH-HH` (`22-06`) interval for on/off, `off` or `null` to disable (default: `off`)
 * `refreshTime` - refresh rate in milliseconds (default: 30 minutes)
 * `utcOffset` - if not set, it is determined by location (default: `auto`), `local` - local machine UTC offset, or custom UTC offset. (Because Kindle doesn't report the correct local time. You may need to change the value after the winter/summer time change)
-* `tempType` - use `feelsLike` for current weather and hourly forecast; daily forecast uses actual min/max temps (default: `actual`)
+* `tempType` - use `feelsLike` for current weather and hourly forecast, or `bothActualFirst`/`bothFeelsLikeFirst` to show both (the second one smaller in brackets); daily forecast uses actual min/max temps (default: `actual`)
 * `forecastType` - `hour` for 3-hour steps or `daily` for daily forecast (default: `hour`)
 
 See more: http://openweathermap.org/current, http://openweathermap.org/forecast and http://openweathermap.org/forecast16
@@ -67,7 +67,7 @@ See more: http://openweathermap.org/current, http://openweathermap.org/forecast 
 * `units` sets units: `metric` (°C), `imperial` (°F), `standard` (K) (default: `metric`)
 * `rotation` sets the rotation (default: none)
 * `utcOffset` sets UTC offset (default: auto by location)
-* `tempType` sets temperature type - `actual` or `feelsLike` (default: `actual`)
+* `tempType` sets temperature type - `actual`, `feelsLike`, `bothActualFirst` or `bothFeelsLikeFirst` (default: `actual`)
 * `forecastType` sets forecast type - `hour` or `daily` (default: `hour`)
 * `night` sets night mode - `off`, `auto`, `on` (default: `off`)
 * `refreshTime` sets refresh interval in minutes (default: 30)
