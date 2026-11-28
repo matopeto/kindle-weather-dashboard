@@ -456,7 +456,7 @@
             city = document.getElementById("city");
             city.addEventListener('click', function (event) {
                 event.preventDefault();
-                window.location.href = window.location.href.replace("/index.html", "/config.html");
+                window.location.href = "config.html" + window.location.search;
                 return false
             });
             temp.addEventListener('click', function (event) {
