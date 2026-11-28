@@ -113,12 +113,14 @@
                     forecastsCells[i].time.innerHTML = momentWithCorrectUtcOffset(new Date(forecast.dt * 1000)).format("ddd");
                     forecastsCells[i].temp.className = "colTemp";
                 } else {
-                    var feelsLike = tempType == "feelsLike";
+                    var feelsLike = tempType == "feelsLike" || tempType == "bothFeelsLikeFirst";
                     forecastsCells[i].temp.innerHTML = (feelsLike ? Math.round(forecast.main.feels_like) : Math.round(forecast.main.temp)) + unitsSymbolHtml;
+                    forecastsCells[i].tempSecondary.innerHTML = bothTemps ? "(" + (feelsLike ? Math.round(forecast.main.temp) : Math.round(forecast.main.feels_like)) + unitsSymbolHtml + ")" : "";
                     forecastsCells[i].icon.className = getIconClassName(forecast.weather[0], new Date(forecast.dt * 1000));
                     forecastsCells[i].desc.innerHTML = forecast.weather[0].description;
                     forecastsCells[i].time.innerHTML = momentWithCorrectUtcOffset(new Date(forecast.dt * 1000)).format(timeFormat);
                     forecastsCells[i].temp.className = feelsLike ? "colTemp feelsLike" : "colTemp";
+                    forecastsCells[i].tempSecondary.className = feelsLike ? "colTempSecondary" : "colTempSecondary feelsLike";
                 }
 
                 forecastsCells[i].icon.style.transform = null;
@@ -126,6 +128,23 @@
             }
 
             setMoonIconsRotation(data.city.coord.lat)
+        }
+
+        // Shrink the description to one line, so the secondary temperature above it doesn't overlap the big temperature.
+        function fitDescription() {
+            if (!bothTemps) {
+                return;
+            }
+
+            description.style.fontSize = "";
+            description.style.whiteSpace = "nowrap";
+            var maxWidth = page.offsetWidth * 0.947 - lastUpdate.offsetLeft - lastUpdate.offsetWidth;
+            var width = description.offsetWidth;
+            if (width > maxWidth) {
+                var size = parseFloat(window.getComputedStyle(description, null).fontSize);
+                description.style.fontSize = Math.max(Math.floor(size * maxWidth / width), Math.round(size * 0.6)) + "px";
+            }
+            description.style.whiteSpace = "";
         }
 
         function getIconClassName(weather, date) {
@@ -220,15 +239,18 @@
         function processActualWeather(data) {
             dataTimeZone = data.timezone
 
-            var feelsLike = tempType == "feelsLike";
+            var feelsLike = tempType == "feelsLike" || tempType == "bothFeelsLikeFirst";
             icon.className = getIconClassName(data.weather[0], new Date(data.dt * 1000));
             icon.style.transform = null;
             icon.style.webkitTransform = null;
             temp.innerHTML = feelsLike ? Math.round(data.main.feels_like) : Math.round(data.main.temp);
             temp.className = feelsLike ? "feelsLike" : "";
+            tempSecondary.innerHTML = bothTemps ? "(" + (feelsLike ? Math.round(data.main.temp) : Math.round(data.main.feels_like)) + ")" : "";
+            tempSecondary.className = feelsLike ? "" : "feelsLike";
             city.innerHTML = data.name;
             description.innerHTML = data.weather[0].description;
             lastUpdate.innerHTML = momentWithCorrectUtcOffset(new Date()).format(timeFormat) + "/" + momentWithCorrectUtcOffset(new Date(data.dt * 1000)).format(timeFormat);
+            fitDescription();
 
             date.innerHTML = momentWithCorrectUtcOffset(new Date()).format("dd, ll");
 
@@ -298,6 +320,7 @@
         var cleaner = null;
         var page = null;
         var temp = null;
+        var tempSecondary = null;
         var icon = null;
         var city = null;
         var description = null;
@@ -375,6 +398,7 @@
         if (!forecastType) {
             forecastType = "hour";
         }
+        var bothTemps = tempType == "bothActualFirst" || tempType == "bothFeelsLikeFirst";
 
         function rotate() {
             var rot = getUrlParameter("rotation") ? getUrlParameter("rotation") : rotation;
@@ -451,6 +475,7 @@
 
             page = document.getElementById("page");
             temp = document.getElementById("temp");
+            tempSecondary = document.getElementById("tempSecondary");
             icon = document.getElementById("icon");
 
             city = document.getElementById("city");
@@ -462,11 +487,14 @@
             temp.addEventListener('click', function (event) {
                 event.preventDefault();
                 var newHref = window.location.href.replace(/[&?]tempType=[^&]*/, "");
-                newHref = newHref + (newHref.indexOf("?") >= 0 ? "&" : "?") + "tempType=" + (tempType === "feelsLike" ? "actual" : "feelsLike")
+                newHref = newHref + (newHref.indexOf("?") >= 0 ? "&" : "?") + "tempType=" + (bothTemps ? (tempType === "bothFeelsLikeFirst" ? "bothActualFirst" : "bothFeelsLikeFirst") : (tempType === "feelsLike" ? "actual" : "feelsLike"))
                 window.location.href = newHref
                 return false
             });
             var forecastContainer = document.getElementById("forecast");
+            if (bothTemps && forecastType !== "daily") {
+                forecastContainer.className = "forecast bothTemps";
+            }
             forecastContainer.addEventListener('click', function (event) {
                 event.preventDefault();
                 var newHref = window.location.href.replace(/[&?]forecastType=[^&]*/, "");
@@ -483,6 +511,7 @@
             for (var i = 0; i < forecastCount; i++) {
                 forecastsCells.push({
                     temp: document.getElementById("temp" + (i + 1)),
+                    tempSecondary: document.getElementById("tempSecondary" + (i + 1)),
                     icon: document.getElementById("icon" + (i + 1)),
                     desc: document.getElementById("desc" + (i + 1)),
                     time: document.getElementById("time" + (i + 1)),
@@ -526,6 +555,7 @@
         window.addEventListener("resize", function() {
             rotate();
             setRem("resize");
+            fitDescription();
         });
 
         // Simulating vh an vw with rem: http://stackoverflow.com/questions/13948713/is-there-any-cross-browser-javascript-for-making-vh-and-vw-units-work
@@ -640,6 +670,7 @@
     <div id="iconWrapper"><i id="icon"></i></div>
     <div class="tempWrapper">
         <div id="temp"></div>
+        <div id="tempSecondary"></div>
         <!--<i class="celsius wi wi-celsius"></i>-->
     </div>
     <div id="description"></div>
@@ -649,30 +680,35 @@
             <div id="time1" class="colTime"></div>
             <div class="forecastIconWrapper"><i id="icon1" class="colIcon"></i></div>
             <div id="temp1" class="colTemp"></div>
+            <div id="tempSecondary1" class="colTempSecondary"></div>
             <div id="desc1" class="colDesc"></div>
         </div>
         <div class="col col2">
             <div id="time2" class="colTime"></div>
             <div class="forecastIconWrapper"><i id="icon2" class="colIcon"></i></div>
             <div id="temp2" class="colTemp"></div>
+            <div id="tempSecondary2" class="colTempSecondary"></div>
             <div id="desc2" class="colDesc"></div>
         </div>
         <div class="col col3">
             <div id="time3" class="colTime"></div>
             <div class="forecastIconWrapper"><i id="icon3" class="colIcon"></i></div>
             <div id="temp3" class="colTemp"></div>
+            <div id="tempSecondary3" class="colTempSecondary"></div>
             <div id="desc3" class="colDesc"></div>
         </div>
         <div class="col col4">
             <div id="time4" class="colTime"></div>
             <div class="forecastIconWrapper"><i id="icon4" class="colIcon"></i></div>
             <div id="temp4" class="colTemp"></div>
+            <div id="tempSecondary4" class="colTempSecondary"></div>
             <div id="desc4" class="colDesc"></div>
         </div>
         <div class="col col5">
             <div id="time5" class="colTime"></div>
             <div class="forecastIconWrapper"><i id="icon5" class="colIcon"></i></div>
             <div id="temp5" class="colTemp"></div>
+            <div id="tempSecondary5" class="colTempSecondary"></div>
             <div id="desc5" class="colDesc"></div>
         </div>
     </div>

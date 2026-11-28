@@ -56,6 +56,13 @@ html.night {
     position: absolute;
     right: 3.3%;
     top: 10%;
+    text-align: right;
+}
+
+#tempSecondary {
+    font-size: 35px;
+    font-size: 5rem;
+    margin-top: -0.85em;
 }
 
 #lastUpdate {
@@ -143,6 +150,12 @@ html.night {
     font-size: 7.1rem;
 }
 
+.colTempSecondary {
+    font-size: 25px;
+    font-size: 3.5rem;
+    line-height: 1;
+}
+
 .colTime {
     font-size: 35px;
     font-size: 5rem;
@@ -170,6 +183,11 @@ html.night {
 .landscape #temp {
     font-size: 141.7px;
     font-size: 28rem;
+}
+
+.landscape #tempSecondary {
+    font-size: 24.8px;
+    font-size: 5rem;
 }
 
 .landscape #lastUpdate {
@@ -206,6 +224,11 @@ html.night {
     font-size: 7.1rem;
 }
 
+.landscape .colTempSecondary {
+    font-size: 17.8px;
+    font-size: 3.5rem;
+}
+
 .landscape .colTime {
     font-size: 25.3px;
     font-size: 5rem;
@@ -218,6 +241,20 @@ html.night {
 
 .landscape .col {
     width: 19.5%;
+}
+
+.bothTemps .colTempSecondary {
+    margin-top: -0.3em;
+}
+
+.bothTemps .forecastIconWrapper {
+    font-size: 85px;
+    font-size: 12rem;
+}
+
+.landscape .bothTemps .forecastIconWrapper {
+    font-size: 61.1px;
+    font-size: 12rem;
 }
 
 .feelsLike, .feelsLike * {
